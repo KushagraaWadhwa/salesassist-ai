@@ -1,0 +1,2 @@
+{"id":"pilot-start","question":"Can we start the pilot with one team?","expected_terms":["one team"]}
+{"id":"unsupported-terms","question":"Is healthcare compliance certification included?","expected_terms":[]}

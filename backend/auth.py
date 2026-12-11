@@ -1,0 +1,24 @@
+"""Pilot bearer-token authentication."""
+import hmac
+import json
+import os
+from typing import Annotated
+
+from fastapi import Depends, Header, HTTPException
+
+
+def current_user(authorization: Annotated[str | None, Header()] = None) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Bearer token required")
+    try:
+        tokens: dict[str, str] = json.loads(os.getenv("SALESASSIST_TOKENS", ""))
+    except json.JSONDecodeError as exc:
+        raise HTTPException(503, "Configure SALESASSIST_TOKENS as a JSON token-to-user map") from exc
+    candidate = authorization[7:]
+    owner = next((user for token, user in tokens.items() if hmac.compare_digest(token, candidate)), None)
+    if not owner:
+        raise HTTPException(401, "Invalid bearer token")
+    return owner
+
+
+CurrentUser = Annotated[str, Depends(current_user)]
