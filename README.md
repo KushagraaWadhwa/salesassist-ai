@@ -58,7 +58,7 @@ The Vite server proxies `/api` to localhost. In the PDF library, enter the serve
 - `POST /api/documents` validates and extracts a PDF, embeds page-level passages, persists vectors, and adds sparse concept anchors within that user's library. Reuploading a legacy document upgrades it; reupload after an embedding-version change reindexes it.
 - `POST /api/answer` returns an answer, abstention state, cited document/page/chunk IDs, potential conflict cues, retrieval diagnostics, and retrieval/generation timings.
 
-The legacy voice loop in `integration2.py` remains reference-only. Live audio, transcription, and translation are still demo-only in the React workspace.
+Live audio, transcription, and translation are still demo-only in the React workspace. Historical voice prototype scripts are preserved under `archive/legacy-voice-prototype/` and are not part of the maintained application.
 
 ## Code layout
 
