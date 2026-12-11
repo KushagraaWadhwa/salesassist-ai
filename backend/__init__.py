@@ -1,0 +1,1 @@
+"""SalesAssist backend package."""
