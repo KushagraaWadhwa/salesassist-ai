@@ -16,8 +16,8 @@ SalesAssist is a local voice-assistance prototype for a person listening to a sa
 Use a disposable environment on a Windows machine with a supported loopback audio device. Enable Stereo Mix or What U Hear in the system recording settings.
 
 ```powershell
-git clone https://github.com/KushagraaWadhwa/SalesAssist-AI.git
-cd SalesAssist-AI
+git clone https://github.com/KushagraaWadhwa/salesassist-ai.git
+cd salesassist-ai
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
