@@ -15,9 +15,3 @@ export const sampleTurns = [
     translation: '',
   },
 ];
-
-export const sampleCalls = [
-  { time: '10:30 AM', company: 'Atlas Health', detail: 'Pilot discussion · Today' },
-  { time: '2:00 PM', company: 'Northstar Labs', detail: 'Product walkthrough · Today' },
-  { time: 'Yesterday', company: 'Cedar Systems', detail: 'Discovery · Follow-up due' },
-];

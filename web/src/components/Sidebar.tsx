@@ -1,29 +1,21 @@
-import { BookOpen, CalendarDays, ChevronRight, Headphones, LayoutDashboard, Settings2, ShieldCheck, Users } from 'lucide-react';
+import { BookOpen, Headphones, LayoutDashboard, Settings2, Sparkles } from 'lucide-react';
 
-const navItems = [
-  { label: 'Overview', target: 'top', Icon: LayoutDashboard },
-  { label: 'Call room', target: 'callroom', Icon: Headphones },
-  { label: 'Calls', target: 'calllist', Icon: CalendarDays },
-  { label: 'PDF library', target: 'library', Icon: BookOpen },
+const items = [
+  { label: 'Overview', Icon: LayoutDashboard },
+  { label: 'Live call', Icon: Headphones },
+  { label: 'Demo', Icon: Sparkles },
+  { label: 'PDF library', Icon: BookOpen },
+  { label: 'Settings', Icon: Settings2 },
 ];
 
-type Props = { active: string; onNavigate: (label: string, target: string) => void };
+type Props = { active: string; onNavigate: (page: string) => void };
 
 export function Sidebar({ active, onNavigate }: Props) {
-  return (
-    <aside className="sidebar">
-      <div className="brand"><span className="brandicon">≋</span>salesassist<span className="brandai"> AI</span></div>
-      <div className="workspace"><span className="avatar">MC</span><span><b>Maya Chen</b><small>Sales workspace</small></span><ChevronRight size={15}/></div>
-      <small className="navlabel">WORKSPACE</small>
-      <nav>{navItems.map(({ label, target, Icon }) => (
-        <button className={active === label ? 'active' : ''} onClick={() => onNavigate(label, target)} key={label}>
-          <Icon size={17}/>{label}
-        </button>
-      ))}</nav>
-      <small className="navlabel">YOUR TEAM</small>
-      <button className="navitem"><Users size={17}/>Team library</button>
-      <button className="navitem"><Settings2 size={17}/>Settings</button>
-      <div className="sidebarbottom"><ShieldCheck size={16}/><span>Private by design<small>Your documents stay yours.</small></span></div>
-    </aside>
-  );
+  return <aside className="sidebar">
+    <button className="brand" onClick={() => onNavigate('Overview')}><span className="brand-mark">s</span><span>salesassist<span className="brand-ai"> AI</span></span></button>
+    <div className="sidebar-workspace"><span className="avatar">SA</span><span><b>Sales team</b><small>Sales workspace</small></span></div>
+    <small className="nav-label">WORKSPACE</small>
+    <nav>{items.map(({ label, Icon }) => <button key={label} className={active === label ? 'active' : ''} onClick={() => onNavigate(label)}><Icon size={17}/>{label}{label === 'Demo' && <span className="demo-tag">DEMO</span>}</button>)}</nav>
+    <div className="sidebar-bottom"><div className="sidebar-status"><i/>Local workspace</div></div>
+  </aside>;
 }

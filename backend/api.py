@@ -2,17 +2,85 @@
 import os
 import time
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from backend.auth import CurrentUser
+from backend.auth import CurrentUser, user_for_token
 from backend.config import EMBEDDING_VERSION, RERANK_MODEL_NAME, enabled
 from backend.database import db
+from backend.embeddings import invalidate_owner
 from backend.ingestion import ingest_pdf
+from backend.question_detection import is_question_candidate
 from backend.retrieval import focused_query, intent, retrieve, support_signal
 from backend.synthesis import find_conflicts, synthesize
 
 router = APIRouter(prefix="/api")
+
+_local_transcriber = None
+
+
+@router.websocket("/live-audio")
+async def live_audio(websocket: WebSocket):
+    """Transcribe explicitly shared meeting audio locally; audio never leaves this API."""
+    await websocket.accept()
+    try:
+        first = await websocket.receive_json()
+        token = first.get("token", "") if isinstance(first, dict) else ""
+        if not token or not user_for_token(token):
+            await websocket.send_json({"type": "error", "message": "Workspace token is invalid."})
+            await websocket.close(code=4401)
+            return
+
+        import asyncio
+        import numpy as np
+        from faster_whisper import WhisperModel
+
+        global _local_transcriber
+        if _local_transcriber is None:
+            await websocket.send_json({"type": "status", "message": "Loading local speech model…"})
+            _local_transcriber = await asyncio.to_thread(
+                WhisperModel, os.getenv("SALESASSIST_STT_MODEL", "tiny"),
+                device="cpu", compute_type="int8",
+            )
+        await websocket.send_json({"type": "ready", "message": "Local transcription ready. Audio stays on this computer."})
+
+        audio = bytearray()
+        bytes_per_second = 16_000 * 2
+        window_bytes = 5 * bytes_per_second
+        while True:
+            packet = await websocket.receive()
+            if packet.get("type") == "websocket.disconnect":
+                break
+            data = packet.get("bytes")
+            if not data:
+                continue
+            audio.extend(data)
+            if len(audio) > window_bytes * 2:
+                del audio[:-window_bytes]
+            if len(audio) < window_bytes:
+                continue
+
+            pcm = bytes(audio[:window_bytes])
+            del audio[:window_bytes]
+            samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+            segments, _ = await asyncio.to_thread(
+                _local_transcriber.transcribe, samples,
+                beam_size=1, vad_filter=True, condition_on_previous_text=False,
+            )
+            text = " ".join(segment.text.strip() for segment in segments).strip()
+            if text:
+                await websocket.send_json({
+                    "type": "transcript", "text": text, "final": True,
+                    "question_candidate": is_question_candidate(text),
+                })
+    except WebSocketDisconnect:
+        return
+    except Exception as exc:
+        try:
+            await websocket.send_json({"type": "error", "message": f"Local transcription failed ({type(exc).__name__})."})
+            await websocket.close(code=1011)
+        except Exception:
+            pass
 
 
 class Question(BaseModel):
@@ -31,6 +99,7 @@ def health():
         "evidence_graph_enabled": enabled("SALESASSIST_ENABLE_EVIDENCE_GRAPH"),
         "query_planner_enabled": enabled("SALESASSIST_ENABLE_QUERY_PLANNER"),
         "synthesis": "gemini" if os.getenv("GEMINI_API_KEY") else "extractive",
+        "transcription": "faster-whisper-local",
         "device": os.getenv("SALESASSIST_EMBED_DEVICE", "cpu"),
     }
 
@@ -50,6 +119,19 @@ def list_documents(user: CurrentUser):
 @router.post("/documents", status_code=201)
 async def upload_document(user: CurrentUser, file: UploadFile = File(...)):
     return await ingest_pdf(user, file)
+
+
+@router.delete("/documents/{document_id}")
+def delete_document(document_id: str, user: CurrentUser):
+    with db() as conn:
+        found = conn.execute(
+            "SELECT 1 FROM documents WHERE id=? AND owner=?", (document_id, user)
+        ).fetchone()
+        if not found:
+            raise HTTPException(404, "Document not found")
+        conn.execute("DELETE FROM documents WHERE id=? AND owner=?", (document_id, user))
+    invalidate_owner(user)
+    return {"deleted": True, "document_id": document_id}
 
 
 @router.post("/answer")

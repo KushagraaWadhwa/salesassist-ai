@@ -27,6 +27,14 @@ export async function uploadPdf(token: string, file: File) {
   return checkedJson<{ document_id: string; filename: string; pages: number; chunks: number }>(response);
 }
 
+export async function deleteDocument(token: string, documentId: string): Promise<void> {
+  const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+  await checkedJson<{ deleted: boolean }>(response);
+}
+
 export async function askLibrary(token: string, question: string): Promise<AnswerResult> {
   const response = await fetch('/api/answer', {
     method: 'POST',

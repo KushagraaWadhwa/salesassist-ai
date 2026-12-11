@@ -33,6 +33,8 @@ npm install
 cd ..
 ```
 
+On Windows, double-click `Open SalesAssist.cmd` to start the API and UI in separate PowerShell windows and open the workspace in your browser. The API launcher uses this project's `.venv` Python.
+
 Configure a long random bearer token mapped to a stable user identity in the API process environment. Do not commit it:
 
 ```powershell
@@ -42,6 +44,10 @@ python -m uvicorn backend.app:app --reload --host 127.0.0.1 --port 8000
 
 The first PDF upload downloads the configured local embedding model if it is not already cached; the first query also loads the local cross-encoder reranker. Set `SALESASSIST_EMBED_MODEL`, `SALESASSIST_EMBEDDING_VERSION`, `SALESASSIST_EMBED_DEVICE`, and `SALESASSIST_RERANK_MODEL` to configure these components. Reuploading a PDF after changing the embedding version rebuilds its index. Set `SALESASSIST_ENABLE_RERANKER=0` to skip the reranker. The pilot uses SQLite; set `SALESASSIST_DB` and `SALESASSIST_MAX_PDF_BYTES` to configure storage and upload size.
 
+For a live call, open the meeting link in another browser tab, return to SalesAssist, and choose **Share meeting audio**. In the browser picker select the Meet tab and enable **Share tab audio**. The browser streams PCM to the local API, where `faster-whisper` transcribes it on CPU using the multilingual `tiny` model by default. The model is downloaded from Hugging Face on first use and cached locally. Meeting audio is not sent to Gemini or saved by SalesAssist. The app sends transcript text to its own `/api/answer` endpoint to produce source-grounded suggestions. Transcription currently does not identify speakers; use the transcript and cited sources as a prompt, not an automatic action. Configure `SALESASSIST_STT_MODEL` to select another faster-whisper model. The WebSocket requires the same workspace bearer token as the document API.
+
+PDFs belong to the authenticated workspace library, not an individual call. Uploading stores extracted passages, embeddings, and document metadata in `backend/salesassist.sqlite3`; the original PDF bytes are not retained. Indexed material persists across calls and restarts until removed from the PDF library. Call transcripts exist only in the open browser session and are cleared when a new call starts or the page is left. The current question detector flags likely questions from wording and punctuation, then searches the PDF library. Because Meet audio is mixed and speaker diarization is not implemented, a flagged question may have come from the salesperson; the UI labels it as a possible question and lets the salesperson request a response from any transcript segment.
+
 In another terminal:
 
 ```powershell
@@ -49,16 +55,18 @@ cd web
 npm run dev
 ```
 
-The Vite server proxies `/api` to localhost. In the PDF library, enter the server-issued token in **Workspace access token**. The current local token map is for a pilot only; deployment requires HTTPS and a real identity provider. When `GEMINI_API_KEY` is set, retrieved PDF passages are sent to Google's Gemini API for answer synthesis. Leave it unset for fully local extractive answers.
+The Vite server proxies `/api` to localhost. Paste the server-issued token under **Settings**. The current local token map is for a pilot only; deployment requires HTTPS and a real identity provider. When `GEMINI_API_KEY` is set, retrieved PDF passages are sent to Google's Gemini API for answer synthesis. Leave it unset for fully local extractive answers.
 
 ## API
 
 - `GET /api/health` reports retrieval version, embedding version, synthesis mode, and device.
 - `GET /api/documents` lists documents and indexed passage counts for the authenticated user.
 - `POST /api/documents` validates and extracts a PDF, embeds page-level passages, persists vectors, and adds sparse concept anchors within that user's library. Reuploading a legacy document upgrades it; reupload after an embedding-version change reindexes it.
+- `DELETE /api/documents/{document_id}` removes that owner's indexed PDF and its passages and vectors. The UI asks for confirmation first.
 - `POST /api/answer` returns an answer, abstention state, cited document/page/chunk IDs, potential conflict cues, retrieval diagnostics, and retrieval/generation timings.
+- `WS /api/live-audio` accepts authenticated PCM audio from the browser tab-share flow and returns local faster-whisper transcript segments.
 
-The legacy voice loop in `integration2.py` remains reference-only. Live audio, transcription, and translation are still demo-only in the React workspace.
+The React/TypeScript workspace separates the live meeting flow, synthetic demo, PDF library, and settings. Live response suggestions call the PDF RAG endpoint with transcript text; the demo suggestion is fixed synthetic content. Historical voice prototype scripts are preserved under `archive/legacy-voice-prototype/` and are not part of the maintained application.
 
 ## Code layout
 
@@ -82,7 +90,3 @@ python benchmarks/replay.py benchmarks/approved-cases.jsonl --token $env:SALESAS
 ```
 
 `benchmarks/sample.jsonl` only documents the format and is not a valid quality or latency baseline. Compare hybrid search against the old keyword/vector intersection on the same documents and questions; report sample count, model, device, synthesis mode, warm/cold conditions, retrieval quality, and citation support with any latency claim. The proposed under-3-second p95 target is not yet measured. Add approved replay cases for multi-hop retrieval, contradictory source versions, abstentions, and cross-user document isolation before calling this production-ready.
-
-## Call workspace
-
-The React/TypeScript workspace preserves the call room, translated sample captions, upcoming and past calls, and PDF library. The sample call and scripted suggestion are visibly marked as synthetic. They do not use live audio or the PDF RAG endpoint yet.
