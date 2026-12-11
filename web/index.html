@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="An interactive SalesAssist workspace using a sample sales call.">
-<title>SalesAssist � Sales workspace</title>
+<title>SalesAssist · Sales workspace</title>
 <style>
 :root{color-scheme:light;--ink:#14233c;--muted:#53647a;--nav:#101b31;--paper:#f4f7fb;--line:#dce5ef;--teal:#087762;--blue:#284bc8}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #36a791;outline-offset:3px}
@@ -18,7 +18,7 @@ main{width:100%;max-width:1460px;margin-inline:auto;padding:32px clamp(16px,4vw,
 <body>
 <div class="shell">
 <aside>
-  <div class="brand"><span class="mark" aria-hidden="true">?</span>SalesAssist</div>
+  <div class="brand"><span class="mark" aria-hidden="true">≋</span>SalesAssist</div>
   <nav class="nav" aria-label="Workspace">
     <button type="button" aria-current="page" data-view="overview">Overview</button>
     <button type="button" data-view="call-room">Call room</button>
@@ -29,7 +29,7 @@ main{width:100%;max-width:1460px;margin-inline:auto;padding:32px clamp(16px,4vw,
 </aside>
 <main>
   <header id="overview">
-    <div><p class="eyebrow">Sales workspace � Demo</p><h1>Sales command center</h1><p class="muted">Prepare for calls, follow the conversation, and review what needs action.</p></div>
+    <div><p class="eyebrow">Sales workspace · Demo</p><h1>Sales command center</h1><p class="muted">Prepare for calls, follow the conversation, and review what needs action.</p></div>
     <button type="button" class="btn primary" id="start">Play demo call</button>
   </header>
   <section class="stats" aria-label="Sample metrics">
@@ -40,7 +40,7 @@ main{width:100%;max-width:1460px;margin-inline:auto;padding:32px clamp(16px,4vw,
   </section>
   <div class="columns">
     <section class="card" id="call-room" aria-labelledby="call-heading">
-      <div class="row"><div><p class="eyebrow">Call room</p><h2 id="call-heading">Atlas � Pilot discussion</h2></div><span class="pill">Sample replay</span></div>
+      <div class="row"><div><p class="eyebrow">Call room</p><h2 id="call-heading">Atlas · Pilot discussion</h2></div><span class="pill">Sample replay</span></div>
       <div class="voice" id="voice">
         <div class="row"><strong id="replay-status" role="status">Ready to replay</strong><span class="muted small" id="clock">00:00</span></div>
         <div class="wave" id="wave" aria-hidden="true"></div>
@@ -63,7 +63,7 @@ main{width:100%;max-width:1460px;margin-inline:auto;padding:32px clamp(16px,4vw,
       <section class="card" id="knowledge" aria-labelledby="library-heading">
         <h2 id="library-heading">PDF library</h2>
         <p class="muted small">Try selecting a PDF. Only the filename is shown in this demo.</p>
-        <ul class="doc-list small" id="documents"><li>Pilot guide.pdf <span class="muted">� Demo source</span></li></ul>
+        <ul class="doc-list small" id="documents"><li>Pilot guide.pdf <span class="muted">· Demo source</span></li></ul>
         <label class="small">Add PDF <input type="file" id="pdf" accept=".pdf,application/pdf" multiple></label>
         <p class="small muted" id="file-status" role="status"></p>
       </section>
@@ -74,14 +74,14 @@ main{width:100%;max-width:1460px;margin-inline:auto;padding:32px clamp(16px,4vw,
 </div>
 <script>
 const turns = [
-  { role: "Salesperson", en: "What would make the pilot useful for your team?", es: "�Qu� har�a que el piloto fuera �til para su equipo?", hi: "????? ???? ?? ?? ??? ???? ?????? ?????" },
-  { role: "Customer", en: "Can we start with one team before expanding?", es: "�Podemos empezar con un equipo antes de ampliar?", hi: "???? ?? ??????? ?? ???? ?? ??? ?? ??? ???? ?? ???? ????", answer: "Yes. Start the pilot with one team and review the agreed success criteria before expanding.", source: "Pilot guide.pdf � Demo source � Page 2" },
-  { role: "Customer", en: "Is a healthcare-specific agreement included?", es: "�Se incluye un acuerdo espec�fico para el sector sanitario?", hi: "???? ????????? ???? ?? ??? ??? ????? ?????? ????? ???", answer: "No supporting material found. Flag this for follow-up." },
-  { role: "Salesperson", en: "I'll confirm that with our team and include it in my follow-up.", es: "Lo confirmar� con nuestro equipo y lo incluir� en mi seguimiento.", hi: "??? ???? ??? ?? ?????? ???? ???? ??? ????? ???????" }
+  { role: "Salesperson", en: "What would make the pilot useful for your team?", es: "¿Qué haría que el piloto fuera útil para su equipo?", hi: "पायलट आपके दल के लिए कैसे उपयोगी होगा?" },
+  { role: "Customer", en: "Can we start with one team before expanding?", es: "¿Podemos empezar con un equipo antes de ampliar?", hi: "क्या हम विस्तार से पहले एक टीम के साथ शुरू कर सकते हैं?", answer: "Yes. Start the pilot with one team and review the agreed success criteria before expanding.", source: "Pilot guide.pdf · Demo source · Page 2" },
+  { role: "Customer", en: "Is a healthcare-specific agreement included?", es: "¿Se incluye un acuerdo específico para el sector sanitario?", hi: "क्या स्वास्थ्य सेवा के लिए कोई विशेष समझौता शामिल है?", answer: "No supporting material found. Flag this for follow-up." },
+  { role: "Salesperson", en: "I'll confirm that with our team and include it in my follow-up.", es: "Lo confirmaré con nuestro equipo y lo incluiré en mi seguimiento.", hi: "मैं अपनी टीम से पुष्टि करके जवाब में शामिल करूँगा।" }
 ];
 const schedule = {
   upcoming: [["10:30", "Atlas", "Pilot discussion"], ["14:00", "Northstar", "Product walkthrough"]],
-  past: [["Tue", "Cedar", "Discovery � Follow-up due"], ["Mon", "Alpine", "Demo � Follow-up due"]]
+  past: [["Tue", "Cedar", "Discovery · Follow-up due"], ["Mon", "Alpine", "Demo · Follow-up due"]]
 };
 const byId = id => document.getElementById(id);
 const selections = new Set();
@@ -179,7 +179,7 @@ byId("pdf").addEventListener("change", event => {
   const newNames = new Set(pdfs.map(file => file.name).filter(name => !selections.has(name)));
   newNames.forEach(name => {
     selections.add(name);
-    byId("documents").append(node("li", name + " � Selected locally"));
+    byId("documents").append(node("li", name + " · Selected locally"));
   });
   byId("file-status").textContent = files.length !== pdfs.length ? "Only PDF filenames are accepted." :
     newNames.size ? `${newNames.size} PDF selection(s) added locally.` : "These PDFs are already listed.";
