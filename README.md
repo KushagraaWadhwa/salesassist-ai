@@ -20,6 +20,20 @@ The working hypothesis is that cross-document concept traversal plus a cross-enc
 
 Compare graph, reranker, and query planner independently by setting `SALESASSIST_ENABLE_EVIDENCE_GRAPH=0`, `SALESASSIST_ENABLE_RERANKER=0`, and `SALESASSIST_ENABLE_QUERY_PLANNER=0`. Keep the same corpus and questions for every run.
 
+## First experiment
+
+**Does graph expansion improve multi-document retrieval after accounting for reranking cost?**
+
+- [ ] Create 40 synthetic replay cases across single-document, multi-hop, conflicting and unanswerable questions. Label source pages and acceptable abstentions. Keep a separate cross-account isolation test.
+- [ ] Extend benchmarks/replay.py to compare BM25, dense retrieval and hybrid search. For hybrid search toggle graph expansion and reranking independently. Keep the corpus, chunking and generator fixed.
+- [ ] Report Recall@5 and nDCG@5 on answerable cases, correct abstention rate, manually verified claim support and warm p95 latency. Treat any cross-account retrieval as a release blocker.
+
+### Release criteria
+
+A versioned fixture, a comparison table by question type and a review of regressions. Record index build time and throughput in a separate load test.
+
+Save the Git commit, dependency versions, input revision, configuration, seeds and rerun command with the report. Explain at least one limitation before drawing conclusions.
+
 ## Local setup
 
 Use Python 3.11+ and Node 20+. Install API dependencies from the repository root and web dependencies under `web/`:
